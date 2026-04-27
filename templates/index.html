@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StockVision — AI Market Analysis</title>
+<meta name="description" content="Real-time stock analysis: Indian markets, Forex, Crypto, ML predictions & Gemini AI assistant."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+<link rel="stylesheet" href="/static/style.css?v=3"/>
+</head>
+<body>
+
+<!-- ── SIDEBAR ─────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">📈</span>
+    <span class="logo-text">StockVision</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item active" id="nav-dashboard" onclick="showTab('dashboard')">
+      <span class="nav-icon">🏠</span><span>Dashboard</span>
+    </a>
+    <a class="nav-item" id="nav-analysis" onclick="showTab('analysis')">
+      <span class="nav-icon">🔍</span><span>Stock Analysis</span>
+    </a>
+    <a class="nav-item" id="nav-predict" onclick="showTab('predict')">
+      <span class="nav-icon">🤖</span><span>ML Prediction</span>
+    </a>
+    <a class="nav-item" id="nav-compare" onclick="showTab('compare')">
+      <span class="nav-icon">⚖️</span><span>Compare</span>
+    </a>
+    <a class="nav-item" id="nav-news" onclick="showTab('news')">
+      <span class="nav-icon">📰</span><span>News Feed</span>
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="powered-by">Powered by yfinance + sklearn</div>
+    <div class="live-dot"><span class="dot"></span> Live Market Data</div>
+  </div>
+</aside>
+
+<!-- ── MAIN ────────────────────────────────── -->
+<main class="main-content">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="page-title" id="page-title">Market Dashboard</h1>
+      <span class="page-subtitle" id="page-subtitle">Indian &amp; global markets, Forex, Crypto — live</span>
+    </div>
+    <div class="topbar-right">
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="quick-search" placeholder="Search ticker… (e.g. RELIANCE.NS)" autocomplete="off"/>
+        <button class="btn-search" onclick="quickSearch()">Go</button>
+      </div>
+      <div class="clock" id="clock"></div>
+    </div>
+  </header>
+
+  <!-- ═══════════════ DASHBOARD ══════════════ -->
+  <section class="tab-section active" id="tab-dashboard">
+
+    <div class="section-header">
+      <h2>Global Markets</h2>
+      <button class="btn-refresh" onclick="loadMarketOverview()">↻ Refresh</button>
+    </div>
+    <div class="market-grid" id="market-grid">
+      <div class="market-card skeleton"></div>
+      <div class="market-card skeleton"></div>
+      <div class="market-card skeleton"></div>
+      <div class="market-card skeleton"></div>
+      <div class="market-card skeleton"></div>
+      <div class="market-card skeleton"></div>
+      <div class="market-card skeleton"></div>
+      <div class="market-card skeleton"></div>
+    </div>
+
+    <div class="section-header" style="margin-top:2rem">
+      <h2>Quick Charts</h2>
+      <div class="tab-pills">
+        <button class="pill active" onclick="loadQuickChart('AAPL',this)">AAPL</button>
+        <button class="pill" onclick="loadQuickChart('RELIANCE.NS',this)">RELIANCE</button>
+        <button class="pill" onclick="loadQuickChart('TCS.NS',this)">TCS</button>
+        <button class="pill" onclick="loadQuickChart('MSFT',this)">MSFT</button>
+        <button class="pill" onclick="loadQuickChart('BTC-USD',this)">BTC</button>
+        <button class="pill" onclick="loadQuickChart('INR=X',this)">USD/INR</button>
+        <button class="pill" onclick="loadQuickChart('NVDA',this)">NVDA</button>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <span id="quick-chart-title">AAPL — Price &amp; Volume</span>
+        <div class="period-pills">
+          <button class="ppill active" onclick="setQPeriod('1mo',this)">1M</button>
+          <button class="ppill" onclick="setQPeriod('3mo',this)">3M</button>
+          <button class="ppill" onclick="setQPeriod('6mo',this)">6M</button>
+          <button class="ppill" onclick="setQPeriod('1y',this)">1Y</button>
+        </div>
+      </div>
+      <div class="chart-wrap"><canvas id="quick-price-chart"></canvas></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ ANALYSIS ═══════════════ -->
+  <section class="tab-section" id="tab-analysis">
+    <div class="section-header"><h2>Deep Stock Analysis</h2></div>
+    <div class="analysis-form glass-card">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Ticker Symbol</label>
+          <input type="text" id="a-ticker" value="AAPL" placeholder="e.g. RELIANCE.NS / AAPL / BTC-USD"/>
+        </div>
+        <div class="form-group">
+          <label>Period</label>
+          <select id="a-period">
+            <option value="1mo">1 Month</option>
+            <option value="3mo">3 Months</option>
+            <option value="6mo">6 Months</option>
+            <option value="1y" selected>1 Year</option>
+            <option value="2y">2 Years</option>
+            <option value="5y">5 Years</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Indicators</label>
+          <div class="checkbox-row">
+            <label><input type="checkbox" id="ind-sma" checked> SMA</label>
+            <label><input type="checkbox" id="ind-ema"> EMA</label>
+            <label><input type="checkbox" id="ind-bb" checked> Bollinger</label>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="runAnalysis()">🔍 Analyse</button>
+      </div>
+    </div>
+    <div class="stock-info-grid" id="stock-info-grid" style="display:none">
+      <div class="info-card"><div class="info-label">Company</div><div class="info-val" id="inf-name">—</div></div>
+      <div class="info-card"><div class="info-label">Sector</div><div class="info-val" id="inf-sector">—</div></div>
+      <div class="info-card"><div class="info-label">Market Cap</div><div class="info-val" id="inf-mcap">—</div></div>
+      <div class="info-card"><div class="info-label">P/E Ratio</div><div class="info-val" id="inf-pe">—</div></div>
+      <div class="info-card"><div class="info-label">Beta</div><div class="info-val" id="inf-beta">—</div></div>
+      <div class="info-card"><div class="info-label">52W High</div><div class="info-val green" id="inf-hi">—</div></div>
+      <div class="info-card"><div class="info-label">52W Low</div><div class="info-val red" id="inf-lo">—</div></div>
+      <div class="info-card"><div class="info-label">Div Yield</div><div class="info-val" id="inf-div">—</div></div>
+    </div>
+    <div class="chart-card" id="analysis-price-wrap" style="display:none">
+      <div class="chart-header"><span>Price History + Technical Indicators</span></div>
+      <div class="chart-wrap"><canvas id="analysis-price-chart"></canvas></div>
+    </div>
+    <div class="two-col" id="analysis-osc-wrap" style="display:none">
+      <div class="chart-card">
+        <div class="chart-header"><span>RSI (14)</span></div>
+        <div class="chart-wrap small"><canvas id="analysis-rsi-chart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><span>MACD</span></div>
+        <div class="chart-wrap small"><canvas id="analysis-macd-chart"></canvas></div>
+      </div>
+    </div>
+    <div class="chart-card" id="analysis-vol-wrap" style="display:none">
+      <div class="chart-header"><span>Volume</span></div>
+      <div class="chart-wrap small"><canvas id="analysis-vol-chart"></canvas></div>
+    </div>
+    <div id="analysis-loader" class="loader-wrap" style="display:none">
+      <div class="spinner"></div><p>Fetching data &amp; computing indicators…</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════ PREDICTION ══════════════ -->
+  <section class="tab-section" id="tab-predict">
+    <div class="section-header"><h2>ML Price Prediction</h2></div>
+    <div class="analysis-form glass-card">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Ticker</label>
+          <input type="text" id="p-ticker" value="AAPL" placeholder="e.g. RELIANCE.NS / AAPL / ETH-USD"/>
+        </div>
+        <div class="form-group">
+          <label>Forecast Days</label>
+          <select id="p-days">
+            <option value="7">7 Days</option>
+            <option value="14">14 Days</option>
+            <option value="30" selected>30 Days</option>
+            <option value="60">60 Days</option>
+            <option value="90">90 Days</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="runPrediction()">🤖 Predict</button>
+      </div>
+    </div>
+    <div id="predict-loader" class="loader-wrap" style="display:none">
+      <div class="spinner"></div>
+      <p>Training 3 ML models on 2-year data… this may take 15–30 s</p>
+    </div>
+    <div id="metrics-wrap" style="display:none">
+      <div class="section-header"><h2>Model Performance</h2></div>
+      <div class="metrics-grid" id="metrics-grid"></div>
+      <div class="chart-card" style="margin-top:1.5rem">
+        <div class="chart-header"><span id="pred-chart-title">Price Forecast</span></div>
+        <div class="chart-wrap"><canvas id="pred-chart"></canvas></div>
+      </div>
+      <div class="best-model-banner" id="best-model-banner"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ COMPARE ═════════════════ -->
+  <section class="tab-section" id="tab-compare">
+    <div class="section-header"><h2>Stock Comparison</h2></div>
+    <div class="analysis-form glass-card">
+      <div class="form-row">
+        <div class="form-group" style="flex:2">
+          <label>Tickers (comma-separated, max 6)</label>
+          <input type="text" id="cmp-tickers" value="AAPL,MSFT,GOOGL,AMZN,META" placeholder="e.g. RELIANCE.NS,TCS.NS,BTC-USD"/>
+        </div>
+        <button class="btn-primary" onclick="runCompare()">⚖️ Compare</button>
+      </div>
+    </div>
+    <div id="compare-loader" class="loader-wrap" style="display:none">
+      <div class="spinner"></div><p>Fetching comparison data…</p>
+    </div>
+    <div id="compare-wrap" style="display:none">
+      <div class="compare-leaderboard" id="compare-leader"></div>
+      <div class="chart-card" style="margin-top:1.5rem">
+        <div class="chart-header"><span>Normalised Performance (Base = 100)</span></div>
+        <div class="chart-wrap"><canvas id="compare-chart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ NEWS ═════════════════════ -->
+  <section class="tab-section" id="tab-news">
+    <div class="section-header"><h2>News Feed</h2></div>
+    <div class="analysis-form glass-card">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Ticker</label>
+          <input type="text" id="n-ticker" value="AAPL" placeholder="e.g. RELIANCE.NS / TSLA"/>
+        </div>
+        <button class="btn-primary" onclick="loadNews()">📰 Fetch News</button>
+      </div>
+    </div>
+    <div id="news-loader" class="loader-wrap" style="display:none">
+      <div class="spinner"></div><p>Fetching latest news…</p>
+    </div>
+    <div class="news-grid" id="news-grid"></div>
+  </section>
+
+</main>
+
+<!-- ═══ GEMINI AI CHAT ════════════════════════ -->
+<button class="chat-fab" id="chat-fab" onclick="toggleChat()" title="Ask StockVision AI">
+  <span class="chat-fab-icon">✦</span>
+  <span class="chat-fab-label">AI</span>
+</button>
+
+<div class="chat-panel" id="chat-panel">
+  <div class="chat-header-bar">
+    <div class="chat-header-info">
+      <div class="chat-gem-icon">✦</div>
+      <div>
+        <div class="chat-title">StockVision AI</div>
+        <div class="chat-subtitle">Powered by Gemini · Finance Expert</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:.5rem">
+      <button class="chat-ctrl-btn" onclick="clearChat()" title="Clear">🗑</button>
+      <button class="chat-ctrl-btn" onclick="toggleChat()" title="Close">✕</button>
+    </div>
+  </div>
+  <div class="chat-messages" id="chat-messages">
+    <div class="chat-msg ai">
+      <div class="msg-bubble">
+        👋 Hi! I'm <b>StockVision AI</b>, your Gemini-powered finance assistant.<br><br>
+        Ask me about <b>Indian stocks</b> (NIFTY, SENSEX), <b>Forex</b> (USD/INR), <b>Crypto</b>, or any market topic!
+      </div>
+    </div>
+  </div>
+  <div class="chat-suggestions" id="chat-suggestions">
+    <button class="sugg-chip" onclick="sendSuggestion(this)">What is NIFTY 50?</button>
+    <button class="sugg-chip" onclick="sendSuggestion(this)">Reliance Industries outlook</button>
+    <button class="sugg-chip" onclick="sendSuggestion(this)">Bitcoin vs Ethereum</button>
+    <button class="sugg-chip" onclick="sendSuggestion(this)">USD/INR forecast</button>
+  </div>
+  <div class="chat-input-row">
+    <input type="text" id="chat-input" placeholder="Ask about stocks, Forex, Crypto…" autocomplete="off"
+           onkeydown="if(event.key==='Enter')sendChat()"/>
+    <button class="chat-send-btn" id="chat-send-btn" onclick="sendChat()">▶</button>
+  </div>
+</div>
+
+<script src="/static/app.js?v=3"></script>
+</body>
+</html>
