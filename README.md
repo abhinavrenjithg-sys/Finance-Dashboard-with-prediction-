@@ -5,9 +5,19 @@
 
 ---
 
-## 🖥️ Live Preview
+## 🖥️ Screenshots
 
-![StockVision Dashboard](screenshots/dashboard.png)
+### 📊 Market Dashboard — Live global prices + quick charts
+![Market Dashboard](screenshots/dashboard.png)
+
+### 📈 Stock Analysis — Technical indicators (SMA, EMA, Bollinger Bands, RSI, MACD)
+![Stock Analysis](screenshots/stock_analysis.png)
+
+### 🤖 ML Prediction — 3-model ensemble with 30-day price forecast
+![ML Prediction](screenshots/ml_prediction.png)
+
+### 📰 News Feed — Latest market headlines per ticker
+![News Feed](screenshots/news_feed.png)
 
 ---
 
